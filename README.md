@@ -98,7 +98,7 @@ Windows 發行版由 PyInstaller 建置；CI 同時測試 Python 3.11–3.14，�
 
 ## 4×4 格線與規格檢查
 
-CLI 的 `split`／`export` 可加 `--grid 4x4`，GUI 可在切圖前選 `4x4`，使用 1480×1280 的排列圖製作 16 張 370×320 貼圖；預設仍為 3×3／8 張。`export --grid 4x4` 預選 16 張，仍可用 `--select` 覆寫。`validate` 會對靜態貼圖檢查空白、假透明底與近乎全白內容。
+CLI 的 `split`／`export` 可加 `--grid 4x4`，GUI 可在切圖前選 `4x4`，使用 1480×1280 的排列圖製作 16 張 370×320 貼圖；預設仍為 3×3／8 張。`export --grid 4x4` 預選 16 張，仍可用 `--select` 覆寫。`validate` 會對靜態貼圖檢查空白、假透明底、近乎全白內容與單檔 1 MB 上限。
 
 `examples/slice_line_stickers.py` 是套件 `grid_tool` 的相容入口，保留原本的嚴格切格、Alpha 通道、四周 10px 留白、單檔 1MB 檢查與 JSON 報告，內容啟發式門檻與主程式共用；通過後可選擇打包成 ZIP。請先依上方說明安裝依賴。
 

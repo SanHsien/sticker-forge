@@ -334,3 +334,50 @@ def test_chroma_key_argument_rejects_grey_and_unknown_names(capsys) -> None:
         with pytest.raises(SystemExit):
             parser.parse_args(["prompt", "--chroma-key", bad])
     assert "no chroma" in capsys.readouterr().err
+
+
+# 2026-11-21 review: image commands crashed with a Python traceback on bad input
+# (missing file, non-image renamed .png, grid too small) while `validate` already
+# reported a one-line error. Every image command must report and return 1.
+@pytest.mark.parametrize("command", ["split", "export", "big", "stickers", "emoji", "message", "preview", "cleanup"])
+@pytest.mark.parametrize("case", ["missing", "not_image", "too_small"])
+def test_image_commands_report_bad_input_without_traceback(tmp_path, capsys, command, case) -> None:
+    folder = tmp_path / "資料 夾"
+    folder.mkdir()
+    source = folder / "輸入 grid.png"
+    if case == "not_image":
+        source.write_bytes(b"hello, not a png")
+    elif case == "too_small":
+        Image.new("RGB", (1, 1), (0, 255, 0)).save(source)
+    out = folder / ("out.png" if command == "cleanup" else "out")
+    args = ["--lang", "en", command, str(source)]
+    if command == "split":
+        args += ["-o", str(out)]
+    elif command != "preview":
+        args += ["-o", str(out) + ("" if command == "cleanup" else ".zip")]
+    if case == "too_small" and command == "cleanup":
+        pytest.skip("cleanup has no minimum size")
+
+    assert main(args) == 1
+
+    err = capsys.readouterr().err
+    assert "Traceback" not in err
+    assert err.startswith("error: ")
+    assert str(source) in err
+
+
+def test_image_command_errors_follow_locale(tmp_path, capsys) -> None:
+    source = tmp_path / "missing.png"
+    assert main(["split", str(source), "-o", str(tmp_path / "out")]) == 1
+    assert capsys.readouterr().err.startswith("錯誤：找不到檔案")
+
+
+def test_unreadable_second_grid_is_the_one_named(tmp_path, capsys) -> None:
+    good = tmp_path / "good.png"
+    Image.new("RGB", (900, 900), (0, 255, 0)).save(good)
+    bad = tmp_path / "壞 掉.png"
+    bad.write_bytes(b"not an image")
+    assert main(["--lang", "en", "export", str(good), str(bad), "-o", str(tmp_path / "x.zip")]) == 1
+    err = capsys.readouterr().err
+    assert str(bad) in err
+    assert str(good) not in err

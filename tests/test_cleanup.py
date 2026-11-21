@@ -247,3 +247,17 @@ def test_hex_colors_reject_signs_whitespace_and_separators(value: str) -> None:
     if value.startswith("#"):
         with pytest.raises(ValueError):
             resolve_chroma_key(value)
+
+
+def test_explicit_key_color_tolerance_is_a_colour_distance() -> None:
+    # 2026-11-21 review: every tolerance test used tolerance=0, so a broken
+    # distance threshold (e.g. always 0) went unnoticed.
+    image = Image.new("RGBA", (3, 1), (0, 255, 0, 255))
+    image.putpixel((1, 0), (10, 240, 10, 255))   # distance ~20.6: inside 32
+    image.putpixel((2, 0), (30, 220, 30, 255))   # distance ~51.0: outside 32
+
+    result = remove_chroma_background(image, key_color=(0, 255, 0), tolerance=32)
+
+    assert result.getpixel((0, 0))[3] == 0
+    assert result.getpixel((1, 0))[3] == 0
+    assert result.getpixel((2, 0))[3] == 255

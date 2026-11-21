@@ -4,6 +4,11 @@
 
 ## Unreleased
 
+### 修正
+
+- CLI 的圖片指令（`split`、`export`、`big`、`stickers`、`emoji`、`message`、`preview`、`cleanup` 等）遇到檔案不存在、不是圖片、grid 太小或無法讀寫時，改印一行依語系的錯誤並以結束碼 1 結束，不再丟出 Python traceback。
+- `validate`（靜態貼圖）檢查每張圖的 1 MB 上限（LINE Creators Market 規格）。
+
 ## v1.0.0
 
 第一個正式版。`docs/WINDOWS_VALIDATION.md` 第四節的 GUI 驗收清單在 `main` 上全部跑完（v1.0.0 驗收紀錄）；LINE Creators Market 手動上傳依 2026-11-03 維護者決定不擋正式版，改為等正式貼圖的獨立項目（`ROADMAP.md`）。

@@ -98,7 +98,7 @@ See [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) for architecture, packaging, an
 
 ## 4×4 grids
 
-Add `--grid 4x4` to CLI `split` / `export`, or select `4x4` beside the GUI split button, to make 16 stickers at 370×320 from a 1480×1280 grid. The default remains 3×3 / 8 stickers. `export --grid 4x4` selects all 16 cells unless `--select` overrides it. `validate` checks static stickers for blank content, fake transparency and almost entirely white or light gray content.
+Add `--grid 4x4` to CLI `split` / `export`, or select `4x4` beside the GUI split button, to make 16 stickers at 370×320 from a 1480×1280 grid. The default remains 3×3 / 8 stickers. `export --grid 4x4` selects all 16 cells unless `--select` overrides it. `validate` checks static stickers for blank content, fake transparency, almost entirely white or light gray content, and the 1 MB per-image limit.
 
 `examples/slice_line_stickers.py` is a compatibility entry point for the packaged `grid_tool`. It retains strict cell slicing, alpha, 10px margins, 1MB file checks and JSON reports, while sharing content thresholds with the main app. Install the dependencies first. See [the specification, thresholds and prompt template](docs/line-sticker-16-grid-prompt-spec.md) and [the AI skill template](docs/avatar-sticker-factory-skill.md). White characters can trigger false positives; inspect images manually. These checks do not guarantee platform approval.
 

@@ -312,3 +312,58 @@ def test_screen_animation_validators_handle_deflate_corrupted_animation(tmp_path
 
     assert f"{prefix}-main.png is not a readable image" in errors
     assert "main.png is not a readable image" in errors
+
+
+def _valid_line_pack(tmp_path):
+    from PIL import ImageDraw
+
+    grid = Image.new("RGBA", (300, 300), (255, 255, 255, 0))
+    draw = ImageDraw.Draw(grid)
+    for row in range(3):
+        for col in range(3):
+            draw.ellipse((col * 100 + 25, row * 100 + 25, col * 100 + 75, row * 100 + 75), fill=(200, 30, 30, 255))
+    grid_path = tmp_path / "grid.png"
+    grid.save(grid_path)
+    pack = tmp_path / "pack.zip"
+    assert main(["export", str(grid_path), "-o", str(pack)]) == 0
+    assert validate_line_zip(pack) == []
+    return pack
+
+
+def test_validate_line_zip_flags_images_over_the_1mb_limit(tmp_path) -> None:
+    """2026-11-21 review: LINE caps each static image at 1 MB, but validate never looked at file size.
+
+    A PNG with a large ancillary text chunk keeps the right size and transparency, so every other
+    check passed.
+    """
+    from PIL.PngImagePlugin import PngInfo
+
+    pack = _valid_line_pack(tmp_path)
+    with ZipFile(pack) as archive:
+        entries = {name: archive.read(name) for name in archive.namelist()}
+    image = Image.open(BytesIO(entries["01.png"]))
+    info = PngInfo()
+    info.add_text("padding", "x" * (1024 * 1024 + 10))
+    buffer = BytesIO()
+    image.save(buffer, format="PNG", pnginfo=info)
+    entries["01.png"] = buffer.getvalue()
+    bloated = tmp_path / "bloated.zip"
+    with ZipFile(bloated, "w", compression=ZIP_DEFLATED) as archive:
+        for name, content in entries.items():
+            archive.writestr(name, content)
+
+    errors = validate_line_zip(bloated)
+
+    assert any(error.startswith("01.png is") and "1 MB" in error for error in errors), errors
+    assert not any(error.startswith("02.png") for error in errors)
+
+
+def test_validate_line_zip_flags_unexpected_png_files(tmp_path) -> None:
+    # 2026-11-21 review: no test failed when the extra-PNG check was removed.
+    pack = _valid_line_pack(tmp_path)
+    with ZipFile(pack, "a") as archive:
+        archive.writestr("cover.png", _png())
+
+    errors = validate_line_zip(pack)
+
+    assert "unexpected PNG files: cover.png" in errors

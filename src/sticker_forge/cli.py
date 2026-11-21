@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 import argparse
+import ast
+import re
 import sys
 from dataclasses import replace
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, UnidentifiedImageError
 
 from .cleanup import parse_hex_color, remove_chroma_background
 from .decorate import OUTLINE_STYLES, apply_outline_and_shadow
@@ -431,6 +433,66 @@ def main(argv: list[str] | None = None) -> int:
     parser = build_parser(locale)
     args = parser.parse_args(argv)
     locale = normalize_locale(args.lang)
+    try:
+        return _run_command(args, parser, locale)
+    except FileNotFoundError as exc:
+        _report_error(locale, "missing", exc.filename or str(exc))
+    except UnidentifiedImageError as exc:
+        _report_error(locale, "unreadable", _unreadable_path(exc) or _first_input(args) or str(exc))
+    except ValueError as exc:
+        # Image-level checks (grid too small, frame counts, sizes) raise ValueError with a readable message.
+        _report_error(locale, "invalid", f"{_first_input(args) or ''}: {exc}".lstrip(": "))
+    except OSError as exc:
+        _report_error(locale, "io", f"{exc.filename or ''} ({exc.strerror or exc})".strip())
+    return 1
+
+
+_ERROR_MESSAGES = {
+    "zh-Hant": {
+        "prefix": "錯誤：",
+        "missing": "找不到檔案：{}",
+        "unreadable": "無法讀取圖片（檔案已損壞，或不是 PNG／GIF／APNG 等支援的圖片格式）：{}",
+        "invalid": "無法處理：{}",
+        "io": "無法讀寫檔案：{}",
+    },
+    "en": {
+        "prefix": "error: ",
+        "missing": "file not found: {}",
+        "unreadable": "cannot read the image (damaged, or not a supported image such as PNG, GIF, APNG): {}",
+        "invalid": "cannot process: {}",
+        "io": "cannot read or write the file: {}",
+    },
+}
+
+
+def _report_error(locale: str, kind: str, detail: str) -> None:
+    messages = _ERROR_MESSAGES[locale]
+    print(messages["prefix"] + messages[kind].format(detail), file=sys.stderr)
+
+
+def _unreadable_path(exc: UnidentifiedImageError) -> str | None:
+    """PIL puts the path in the message as a repr (`cannot identify image file 'C:\\\\x.png'`)."""
+    match = re.search(r"cannot identify image file (['\"].*['\"])$", str(exc))
+    if not match:
+        return None
+    try:
+        value = ast.literal_eval(match.group(1))
+    except (ValueError, SyntaxError):
+        return None
+    return value if isinstance(value, str) else None
+
+
+def _first_input(args: argparse.Namespace) -> str | None:
+    for name in ("input", "static_input", "animation", "zip"):
+        value = getattr(args, name, None)
+        if isinstance(value, list):
+            value = value[0] if value else None
+        if value is not None:
+            return str(value)
+    return None
+
+
+def _run_command(args: argparse.Namespace, parser: argparse.ArgumentParser, locale: str) -> int:
     text = MESSAGES[locale]
 
     if args.command == "prompt":

@@ -15,7 +15,7 @@ from PIL.Image import DecompressionBombError
 
 from .content import measure_cell_content
 from .spec import (
-    LINE_BIG_SPEC, LINE_STATIC_SPEC, LINEStickerSpec,
+    LINE_BIG_SPEC, LINE_MAX_FILE_BYTES, LINE_STATIC_SPEC, LINEStickerSpec,
     MIN_VISIBLE_RATIO, MAX_SAFE_COVERAGE, MAX_LIGHT_NEUTRAL_RATIO,
 )
 
@@ -827,6 +827,9 @@ def validate_line_zip(
                 errors.append(f"{name} is not PNG")
             if _is_fully_opaque(image):
                 errors.append(f"{name} has no transparent background; LINE requires transparent stickers")
+            file_size = archive.getinfo(name).file_size
+            if spec.sticker_size == LINE_STATIC_SPEC.sticker_size and file_size > LINE_MAX_FILE_BYTES:
+                errors.append(f"{name} is {file_size} bytes, over the 1 MB LINE limit per image")
             if name in numbered and spec.sticker_size == LINE_STATIC_SPEC.sticker_size:
                 metrics = measure_cell_content(image)
                 if metrics["visible_pixels"] < image.width * image.height * MIN_VISIBLE_RATIO:
