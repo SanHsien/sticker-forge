@@ -1,4 +1,22 @@
-# Project Review 2026-08-09
+# Project Review（2026-08-09 基線，2026-11-21 增補獨立覆核）
+
+## 2026-11-21 獨立覆核
+
+範圍：`main` `cc4cbb3`（v1.0.0 之後沒有程式改動）的 CLI、validator、去背與上游 #82–#86。覆核者：Claude（Opus 5.5），沒有參與先前的實作。整體結論不變：local-first 邊界成立，核心處理與 GUI 的錯誤處理健全；這輪找到的都是 CLI 與 validator 的邊角。
+
+| 問題 | 嚴重度 | 重現 | 狀態 |
+| --- | --- | --- | --- |
+| CLI 圖片指令（`split`、`export`、`big`、`stickers`、`emoji`、`message`、`preview`、`cleanup`）遇到檔案不存在、非圖片改名 `.png`、grid 太小時丟出 Python traceback（GUI 在 `b87f34f` 已處理，`validate` 也已處理，CLI 其餘指令沒有） | P2 | `sticker-forge split missing.png -o out` | 已修 `29a76b1`（2026-11-21）：stderr 一行依語系的錯誤、指出是哪個檔、結束碼 1 |
+| 靜態 `validate` 不檢查 LINE 的單張 1 MB 上限；帶大型附加 chunk 的 PNG 尺寸、透明、內容檢查全過 | P3 | 在 `01.png` 加 1 MB 的 tEXt chunk 再 `validate` | 已修 `29a76b1`（2026-11-21） |
+| 測試缺口：指定 `key_color` 的 tolerance 距離、多餘 PNG 檢查，各自改壞都沒有測試會紅 | P3 | mutation（見下） | 已修 `29a76b1`（2026-11-21）：各補一個測試，改壞後會紅 |
+| 上游 #82–#86（LINE 特輯活動檢查改走 gemini-web、活動資料） | — | — | 全數不採用：本 fork 沒有活動層，gemini-web 走個人 Gemini 網頁帳號（`docs/DECISIONS.md` 2026-11-21） |
+
+Mutation（暫時改壞、跑相關測試、還原）：不透明判斷、淺色無彩色、安全區覆蓋率、尺寸檢查、1 MB 檢查、CLI 讀圖錯誤處理改壞時各有測試失敗；多餘 PNG 檢查與 tolerance 原本沒有測試會紅，已補。
+
+文件事實抽查：靜態貼圖 370×320、主圖 240×240、標籤 96×74、單張 1 MB、ZIP 60 MB 與 LINE emoji 180×180、8–40 張、ZIP 20 MB，對過 LINE Creators Market 官方製作規範（`creator.line.me/en/guideline/sticker/`、`/emoji/`），與 `spec.py`／`exporter.py` 相符。CI 矩陣 Python 3.11–3.14 與 `.github/workflows/ci.yml` 相符。`v1.0.0` Release 與兩個資產存在（`gh release view`），`pyproject.toml` 為 1.0.0。
+
+需要再驗證：LINE 規範寫「色彩模式 RGB」，`validate` 不檢查 PNG 色彩模式（灰階＋alpha 的 PNG 會過）；本專案匯出一律 RGBA，只影響使用者自備的 ZIP。平台是否拒收灰階 PNG 沒有實測，等 LINE 手動上傳抽驗時一併確認。
+
 
 ## 結論
 
