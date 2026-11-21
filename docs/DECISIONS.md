@@ -580,3 +580,26 @@ Python core，GUI 與 CLI 共用。
 - 先前各節「沒有平台端抽驗證據前，不切 `v1.0.0`」的邊界以本節為準；平台拒絕時的回寫流程（`REVIEW.md`／`CHANGELOG.md`／exporter 測試）不變。
 
 2026-11-04 依此切出 `v1.0.0`，驗收紀錄見 `docs/WINDOWS_VALIDATION.md`。
+
+## 2026-11-21：上游 #82–#86 與兩條活動分支全部不採用
+
+commit 水位 `1a1e903` → `f8958fb`（upstream/main tip）、PR 水位 81 → 86；issue 水位維持 62（`gh api repos/yazelin/line-sticker-studio/issues?state=all` 最新一筆就是 PR #86，沒有新 issue）。另比對了不是 main 祖先的兩條分支：`bot/new-line-campaigns`（`237f486`，即 open PR #85）與 `fix/campaign-check-dedupe`（`c0f031e`，即 open PR #86）。
+
+| 項目 | 上游做了什麼 | 判定 |
+| --- | --- | --- |
+| `#82`（`2b64dab`） | 每週 LINE 特輯活動檢查改打自架 gemini-web 的 Gemini 相容端點（`GEMINI_WEB_BASE_URL`＋服務核發的 key），並嚴格驗證回應 JSON；README 拿掉 emoji、改措辭 | 不採用 |
+| `#83`（`6d47881`） | 同一支腳本：單篇文章格式不對就跳過，不中止 | 不採用 |
+| `#84`（`f8958fb`）、`#85`（`237f486`） | 機器人新增的活動候選資料，寫進 `worker/src/campaigns.json` | 不採用 |
+| `#86`（`c0f031e`） | 活動檢查同活動去重、橫幅期間要帶年份、人工欄位留 `null` 不寫 `TODO` | 不採用 |
+
+理由：
+
+- **本 fork 沒有活動層。** 活動資料只給上游 Worker 拼進產圖 prompt（`extraPromptInstruction`），本 fork 沒有 Worker、沒有 `campaigns.json`，也沒有 `scripts/`；2026-08-09 起「campaign work out of scope」的判斷不變（`tools/upstream_baseline.json` notes）。
+- **gemini-web 是走個人 Gemini 網頁帳號的閘道。** 上游 README 寫明 gemini-web「先走免費瀏覽器路，失敗時自動頂替官方 Gemini API」。用自動化去吃個人網頁訂閱額度，違反維護者「agent 不經 API／OAuth 偷吃個人訂閱」的規則，也違反本 repo「不代管 AI credential」（`AGENTS.md`）。即使本 fork 日後要做活動提醒，也不走這條。
+- **README 改動**只是上游自己 Web 產品說明的措辭，本 fork README 是另一份文件，沒有對應段落。
+- **#86 的去重與年份規則**是活動抽取 prompt 的資料品質修正，與圖片處理、匯出規格無關。
+- `#84` 的活動規則提到授權角色（Garena 英雄）只能由作者決定怎麼規範；這也是本 fork 不碰活動資料的另一個理由（`AGENTS.md`「內容權利保守」）。
+
+檢查器調整：`scripts/check-line-campaigns*`、`scripts/gemini-web-client*` 加進 `tools/check_upstream_commits.py` 的 `IRRELEVANT_PREFIXES`，`scripts/` 其他檔案仍要人看（測試釘住）。
+
+**觸發條件**：上游出現動到切格、去背、尺寸或 LINE 匯出規格的 commit；或維護者要本 fork 做活動提醒（屆時只能用公開頁面或使用者自己的工具，不走 gemini-web）。

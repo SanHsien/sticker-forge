@@ -160,3 +160,17 @@ def test_baseline_matches_decisions_record() -> None:
     )
 
     assert baseline["reviewed_date"] in decisions
+
+
+def test_campaign_check_scripts_are_irrelevant() -> None:
+    # Upstream #82/#83/#86 (2026-11): the weekly LINE campaign scraper feeds the
+    # Worker's campaigns.json through a self-hosted gemini-web gateway. This fork
+    # has no Worker or campaign layer (docs/DECISIONS.md 2026-11-21).
+    assert checker.is_irrelevant([
+        "scripts/check-line-campaigns.mjs",
+        "scripts/gemini-web-client.mjs",
+        "scripts/gemini-web-client.test.mjs",
+    ])
+    # Other upstream scripts may carry image or export logic and must still be reviewed.
+    assert not checker.is_irrelevant(["scripts/slice.mjs"])
+    assert not checker.is_irrelevant(["scripts/check-line-campaigns.mjs", "app.js"])

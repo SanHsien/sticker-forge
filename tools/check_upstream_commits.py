@@ -40,6 +40,10 @@ IRRELEVANT_PREFIXES = (
     "icons/",
     "campaigns/",
     ".github/",
+    # Weekly LINE campaign scraper that fills worker/src/campaigns.json through a
+    # self-hosted gemini-web gateway (upstream #82/#83/#86); no campaign layer here.
+    "scripts/check-line-campaigns",
+    "scripts/gemini-web-client",
 )
 IRRELEVANT_FILES = (
     "sw.js",
