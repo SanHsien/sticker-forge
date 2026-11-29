@@ -122,3 +122,7 @@ python examples\slice_line_stickers.py avatar_grid_1480x1280.png --out-dir outpu
 本 repo 是 [`yazelin/line-sticker-studio`](https://github.com/yazelin/line-sticker-studio) 的 MIT fork。原專案以「單張圖片 → AI 生成 LINE 貼圖」為起點；本 fork 已轉向 Windows local-first 的 Python / pywebview 工具，並移除原本 web app / Worker 的 vendored reference source。
 
 上游 attribution、修改脈絡與第三方聲明見 [`NOTICE.md`](NOTICE.md)。本專案依 [MIT License](LICENSE) 發布。
+
+---
+
+[![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/SanHsien)
