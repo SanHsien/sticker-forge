@@ -603,3 +603,13 @@ commit 水位 `1a1e903` → `f8958fb`（upstream/main tip）、PR 水位 81 → 
 檢查器調整：`scripts/check-line-campaigns*`、`scripts/gemini-web-client*` 加進 `tools/check_upstream_commits.py` 的 `IRRELEVANT_PREFIXES`，`scripts/` 其他檔案仍要人看（測試釘住）。
 
 **觸發條件**：上游出現動到切格、去背、尺寸或 LINE 匯出規格的 commit；或維護者要本 fork 做活動提醒（屆時只能用公開頁面或使用者自己的工具，不走 gemini-web）。
+
+## 2026-12-25：上游 #86–#88（活動檢查腳本）全部不採用
+
+| commit | 內容 | 判定 |
+| --- | --- | --- |
+| `1f8dc66`（#87） | `check-line-campaigns.yml` 的 Node 20 升 24 | 不採用：本專案沒有這個 workflow |
+| `603d4ce`（#86） | `check-line-campaigns.mjs` 與 `gemini-web-client.mjs`：活動去重、日期要帶年份 | 不採用：本專案沒有活動檢查，也沒有這兩支腳本 |
+| `0bb46c2`（#88） | 活動忽略清單 | 不採用：同上 |
+
+三筆都只服務上游自己的 LINE 活動追蹤，與貼圖處理核心無關。重審條件：本專案決定追蹤 LINE 活動。
