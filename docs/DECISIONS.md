@@ -615,3 +615,9 @@ commit 水位 `1a1e903` → `f8958fb`（upstream/main tip）、PR 水位 81 → 
 三筆都只服務上游自己的 LINE 活動追蹤，與貼圖處理核心無關。重審條件：本專案決定追蹤 LINE 活動。
 
 PR #89（open，機器人產生的「新增 LINE 特輯活動」資料）同樣不採用，判準與 #84、#85 相同；PR 水位 → 89。
+
+## 2026-12-26：CI 只在 Windows 跑
+
+維護者只使用 Windows（2026-12-22 決定不維護 macOS 與 Linux）。測試只在 Windows 跑，Python 版本只留最低與最新。
+
+**重審條件**：要在 Linux 或 macOS 上實際使用時。
