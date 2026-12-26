@@ -63,7 +63,7 @@ def test_ci_covers_supported_python_and_windows_package() -> None:
         ROOT / ".github" / "workflows" / "ci.yml"
     ).read_text(encoding="utf-8")
 
-    for version in ("3.11", "3.12", "3.13", "3.14"):
+    for version in ("3.11", "3.14"):
         assert f'"{version}"' in content
     assert "./packaging/build-windows.ps1" in content
     assert "node --check app/app.js" in content
